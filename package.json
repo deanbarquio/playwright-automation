@@ -7,9 +7,8 @@
   "scripts": {
     "test": "playwright test",
     "test:public": "playwright test --project=public",
-    "test:app": "playwright test --project=app --project=app-logout",
-    "test:headed": "playwright test --headed --workers=1",
-    "test:ui": "playwright test --ui",
+    "test:app": "playwright test --project=app",
+    "test:headed": "playwright test --headed --workers=1",    "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
     "codegen": "playwright codegen https://constrack-web-ui.vercel.app/login",
     "report": "playwright show-report",

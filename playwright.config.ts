@@ -10,7 +10,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // Locally the HTML report opens in the browser when the run ends; CI never opens it.
+  reporter: [['list'], ['html', { open: process.env.CI ? 'never' : 'always' }]],
   expect: { timeout: 10_000 },
   use: {
     baseURL: process.env.BASE_URL || 'https://constrack-web-ui.vercel.app',
@@ -26,20 +27,12 @@ export default defineConfig({
       testDir: './tests/public',
       use: { ...devices['Desktop Chrome'] },
     },
+    // App tests live in one serial file (app-flow.spec.ts) so logout always runs last.
     {
       name: 'app',
       testDir: './tests/app',
-      testIgnore: /logout\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], storageState: AUTH_FILE },
       dependencies: ['setup'],
-    },
-    // Logout may revoke the shared session server-side, so it runs after every other app test.
-    {
-      name: 'app-logout',
-      testDir: './tests/app',
-      testMatch: /logout\.spec\.ts/,
-      use: { ...devices['Desktop Chrome'], storageState: AUTH_FILE },
-      dependencies: ['app'],
     },
   ],
 });
