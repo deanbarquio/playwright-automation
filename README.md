@@ -1,9 +1,8 @@
 # Playwright project guide
 
 This repository is a **reference outline** for a Playwright + TypeScript end-to-end (E2E)
-test project. It is a complete, working test suite for a real web app,
-**Constrack** (<https://constrack-web-ui.vercel.app>), with guide comments in every file
-explaining what the file is for and what to put in it.
+test project. It is a complete example test suite for a web app, with guide comments in
+every file explaining what the file is for and what to put in it.
 
 Use it to see how a Playwright project is organised, then follow the same structure in your own.
 
@@ -30,8 +29,11 @@ cp .env.example .env.test        # macOS / Linux / Git Bash
 copy .env.example .env.test      # Windows Command Prompt
 ```
 
-Put a Company test account in `.env.test`. Without one, the logged-in tests are skipped
-and the logged-out tests still run.
+In `.env.test`, set `BASE_URL` to the address of the app you are testing. Tests open pages
+relative to it (`page.goto('/login')` opens `BASE_URL/login`).
+
+Also add a test account there. Without one, the logged-in tests are skipped and the
+logged-out tests still run.
 
 ## Running
 
@@ -44,7 +46,7 @@ and the logged-out tests still run.
 | `npm run test:headed` | Visible browser, one test at a time. Add `SLOW_MO=500` to `.env.test` to slow it down |
 | `npm run test:ui` | UI mode: run, watch and step back through each action. **Best for learning** |
 | `npm run test:debug` | Step through a test line by line in the Playwright Inspector |
-| `npm run codegen` | Click around the app and Playwright writes the locators for you |
+| `npm run codegen -- <url>` | Opens `<url>`; click around and Playwright writes the locators for you |
 | `npm run report` | Open the last HTML report |
 | `npm run typecheck` | Check for TypeScript errors without running tests |
 
@@ -146,8 +148,10 @@ The files go from simple to advanced. Read them in this order:
 ## CI
 
 `.github/workflows/playwright.yml` runs the suite on GitHub on every push and pull request,
-and uploads the HTML report. Add `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` as repository
-secrets (**Settings → Secrets and variables → Actions**) to run the logged-in tests there too.
+and uploads the HTML report. In **Settings → Secrets and variables → Actions**, add:
+
+- `BASE_URL` as a repository **variable** (the app under test)
+- `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` as repository **secrets**, to run the logged-in tests there too
 
 ## Troubleshooting
 

@@ -3,14 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Playwright end-to-end tests for the Constrack web app",
+  "description": "Playwright end-to-end test project outline",
   "scripts": {
     "test": "playwright test",
     "test:public": "playwright test --project=public",
     "test:app": "playwright test --project=app",
     "test:headed": "playwright test --headed --workers=1",    "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
-    "codegen": "playwright codegen https://constrack-web-ui.vercel.app/login",
+    "codegen": "playwright codegen",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"
   },
