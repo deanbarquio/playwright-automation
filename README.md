@@ -1,46 +1,131 @@
-# playwright-automation
+# Playwright project guide
 
-End-to-end tests for the Constrack web app (<https://constrack-web-ui.vercel.app>), written with Playwright and TypeScript.
+This repository is a **reference outline** for a Playwright + TypeScript end-to-end (E2E)
+test project. It is a complete, working test suite for a real web app,
+**Constrack** (<https://constrack-web-ui.vercel.app>), with guide comments in every file
+explaining what the file is for and what to put in it.
+
+Use it to see how a Playwright project is organised, then follow the same structure in your own.
+
+Every file in `tests/`, plus `playwright.config.ts` and `.env.example`, starts with a
+**📘 GUIDE** comment covering:
+
+- **WHAT THIS FILE IS**: its job in the project
+- **WHAT TO PUT HERE**: what belongs in a file like it
+- **TECHNIQUES / TRICKS USED**: the Playwright features it shows
+
+Start with [docs/how-tests-work.md](docs/how-tests-work.md). It explains the three kinds of
+files (pages, fixtures, specs) in plain words.
 
 ## Setup
+
+You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com).
+[VS Code](https://code.visualstudio.com) with the **Playwright Test for VSCode** extension is
+recommended: it runs tests from the editor and helps you pick locators.
 
 ```bash
 npm install
 npx playwright install chromium
-cp .env.example .env.test   # then fill in a Company account
+cp .env.example .env.test        # macOS / Linux / Git Bash
+copy .env.example .env.test      # Windows Command Prompt
 ```
 
-`.env.test` is git-ignored. Without credentials the `public` tests still run and the logged-in tests are skipped.
+Put a Company test account in `.env.test`. Without one, the logged-in tests are skipped
+and the logged-out tests still run.
 
 ## Running
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Everything, headless |
-| `npm run test:public` | Logged-out pages only (no credentials needed) |
-| `npm run test:app` | Logged-in tests (setup → dashboard → navigation → logout) |
-| `npm run test:headed` | Visible browser, one worker, so you can watch each step. Add `SLOW_MO=500` (in `.env.test` or the shell) to slow it down |
-| `npm run test:ui` | Playwright UI mode |
-| `npm run test:debug` | Playwright Inspector |
-| `npm run codegen` | Record locators against the login page |
+| `npm test` | Everything, headless (no browser window) |
+| `npm run test:public` | Logged-out tests only (no account needed) |
+| `npm run test:app` | Logged-in tests (setup, then app-flow) |
+| `npx playwright test login` | Only files whose name contains `login` |
+| `npm run test:headed` | Visible browser, one test at a time. Add `SLOW_MO=500` to `.env.test` to slow it down |
+| `npm run test:ui` | UI mode: run, watch and step back through each action. **Best for learning** |
+| `npm run test:debug` | Step through a test line by line in the Playwright Inspector |
+| `npm run codegen` | Click around the app and Playwright writes the locators for you |
 | `npm run report` | Open the last HTML report |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | Check for TypeScript errors without running tests |
 
-Locally, the HTML report opens in your browser when a run ends (press `Ctrl+C` to stop the report server). In CI it never opens.
+After a run, the HTML report opens in your browser. Press `Ctrl+C` in the terminal to close it.
 
-Set `BASE_URL` to point the suite at another deployment.
+## Project structure
 
-## Projects
+```
+.
+├── playwright.config.ts           settings for the whole run
+├── .env.example                   template for your private .env.test
+├── docs/how-tests-work.md         how pages, fixtures and specs fit together
+├── .github/workflows/             runs the tests on GitHub on every push
+└── tests/
+    ├── constants.ts               values shared by several files
+    ├── auth.setup.ts              logs in once, saves the session
+    ├── fixtures/index.ts          hands page objects and helpers to tests
+    ├── pages/                     page objects: WHERE things are
+    ├── public/                    specs that run logged OUT
+    └── app/                       specs that run logged IN
+```
 
-| Project | Runs | Auth |
+| File / folder | What it is | What to put in it |
 | --- | --- | --- |
-| `setup` | `tests/auth.setup.ts`: logs in once, saves `playwright/.auth/user.json` | — |
-| `public` | `tests/public/**` | logged out |
-| `app` | `tests/app/app-flow.spec.ts` | saved session |
+| `playwright.config.ts` | Run settings | `baseURL`, browsers, timeouts, reporters, projects |
+| `.env.example` | Settings template (committed) | Every setting name, with fake values |
+| `.env.test` | Your settings (git-ignored) | Real test account, optional `BASE_URL` |
+| `tests/constants.ts` | Shared values | File paths, shared test data. No locators, no passwords |
+| `tests/auth.setup.ts` | Login, once | Steps to log in, then save the session to a file |
+| `tests/fixtures/index.ts` | The helper | One fixture per page object, shared helpers like `blockWrites` |
+| `tests/pages/*.page.ts` | Page objects | Locators for one page, `goto()`, repeated actions. No `expect` |
+| `tests/pages/*.component.ts` | Component objects | Same, for parts shared by many pages (sidebar, header). No `goto()` |
+| `tests/public/*.spec.ts` | Logged-out specs | Tests for pages anyone can see |
+| `tests/app/*.spec.ts` | Logged-in specs | Tests that start with the saved session |
 
-`app-flow.spec.ts` runs in serial mode, top to bottom: dashboard, then sidebar navigation, then logout. Logout runs last because it may revoke the shared session server-side. In serial mode, a failing test skips every test after it.
+### Suggested reading order
 
-## Coverage
+The files go from simple to advanced. Read them in this order:
+
+1. [docs/how-tests-work.md](docs/how-tests-work.md): the big picture
+2. [tests/pages/forgot-password.page.ts](tests/pages/forgot-password.page.ts): simplest page object
+3. [tests/public/forgot-password.spec.ts](tests/public/forgot-password.spec.ts): simplest spec
+4. [tests/fixtures/index.ts](tests/fixtures/index.ts): how specs get their page objects
+5. [tests/pages/login.page.ts](tests/pages/login.page.ts) and [tests/public/login.spec.ts](tests/public/login.spec.ts): action methods, validation, slow responses
+6. [tests/pages/signup.page.ts](tests/pages/signup.page.ts) and [tests/public/signup.spec.ts](tests/public/signup.spec.ts): dropdowns, hidden fields, `blockWrites`
+7. [tests/public/route-guard.spec.ts](tests/public/route-guard.spec.ts): generating tests from a list
+8. [tests/auth.setup.ts](tests/auth.setup.ts) and [playwright.config.ts](playwright.config.ts): logging in once, projects
+9. [tests/pages/sidebar.component.ts](tests/pages/sidebar.component.ts) and [tests/app/app-flow.spec.ts](tests/app/app-flow.spec.ts): logged-in tests, serial mode
+
+## Building your own project from this outline
+
+1. **Set up**: same folder structure, `npm init playwright@latest` or copy `package.json`,
+   `tsconfig.json` and `playwright.config.ts`. Set `baseURL` to your app.
+2. **Pick one page** of your app. Make `tests/pages/<page>.page.ts` with its locators and a `goto()`.
+3. **Register it** in `tests/fixtures/index.ts` (3 lines, see the comment at the top of that file).
+4. **Write its spec** in `tests/public/<page>.spec.ts`: it renders, bad input is rejected,
+   links go where they should.
+5. **Run it and watch it**: `npm run test:ui`.
+6. **Make it fail on purpose**: change an expected value, see it go red, put it back.
+   A test that cannot fail is not testing anything.
+7. **Repeat** for the next page.
+8. **Logged-in pages?** Adapt `tests/auth.setup.ts` and the `setup` / `app` projects in
+   `playwright.config.ts`, then put those specs in `tests/app/`.
+9. **Run on GitHub**: copy `.github/workflows/playwright.yml` and add your test account as
+   repository secrets.
+
+## Good habits
+
+1. **Locators live in page objects**, not in specs. Specs use names like `loginPage.emailInput`.
+   A one-off locator used in a single test is fine.
+2. **No `expect` in page objects.** Page objects find and do; specs check.
+3. **Prefer user-facing locators**: `getByRole`, `getByLabel`, `getByPlaceholder`, `getByText`.
+   Use CSS (`page.locator(...)`) only when nothing else works.
+4. **Never use `page.waitForTimeout()`** (fixed sleeps). `expect(...)` already waits and retries.
+5. **Every test is independent.** It passes when run alone and in any order.
+   (`app-flow.spec.ts` is serial on purpose; its guide comment explains why.)
+6. **Do not create or change real data.** Tests that submit forms use `blockWrites`.
+7. **Never commit passwords.** They go in `.env.test`, which is git-ignored.
+8. **Test names say what should happen**: `'empty submit stays on /login'`, not `'test 1'`.
+
+## What this suite covers
 
 - **Login**: form renders, masked password, remember me toggle, empty and malformed submit, unknown account error, links to forgot password and signup
 - **Signup**: form renders, only Company/Client account types, Company shows company name field, Client does not, empty submit, mismatched passwords, link back to login
@@ -50,22 +135,28 @@ Set `BASE_URL` to point the suite at another deployment.
 - **Navigation**: each sidebar link routes correctly, first project opens `/project/:id`
 - **Logout**: returns to `/login` and blocks protected pages
 
-Signup form tests use the `blockWrites` fixture, which aborts every non-GET request, so they can never create a real account.
+## Projects (in `playwright.config.ts`)
 
-## Layout
-
-```
-tests/
-├── auth.setup.ts
-├── constants.ts
-├── fixtures/index.ts        # extended test with page objects, blockWrites, credentials
-├── pages/                   # page objects
-├── public/                  # logged-out specs
-└── app/                     # logged-in specs
-```
-
-See [docs/how-tests-work.md](docs/how-tests-work.md) for how pages, fixtures and specs work together.
+| Project | Runs | Auth |
+| --- | --- | --- |
+| `setup` | `tests/auth.setup.ts`: logs in once, saves `playwright/.auth/user.json` | none |
+| `public` | `tests/public/**` | logged out |
+| `app` | `tests/app/app-flow.spec.ts` | saved session |
 
 ## CI
 
-`.github/workflows/playwright.yml` runs the suite on push and pull request. Add `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` as repository secrets to enable the logged-in tests.
+`.github/workflows/playwright.yml` runs the suite on GitHub on every push and pull request,
+and uploads the HTML report. Add `TEST_USER_EMAIL` and `TEST_USER_PASSWORD` as repository
+secrets (**Settings → Secrets and variables → Actions**) to run the logged-in tests there too.
+
+## Troubleshooting
+
+| Problem | Try |
+| --- | --- |
+| `strict mode violation: ... resolved to 2 elements` | The locator matches more than one thing. Add `{ exact: true }`, or use `.first()` / `.nth(i)`. |
+| `Timeout ... waiting for ...` | The locator finds nothing. Check the real text/label with `npm run codegen` or UI mode's "Pick locator". |
+| All app tests skipped | `.env.test` is missing or empty, or the setup login failed. Run `npm run test:app` and read the setup error. |
+| `Cannot find module` | Run `npm install`. Check the import path. |
+
+Docs: <https://playwright.dev/docs/intro> · Locators: <https://playwright.dev/docs/locators> ·
+Assertions: <https://playwright.dev/docs/test-assertions> · Page objects: <https://playwright.dev/docs/pom>

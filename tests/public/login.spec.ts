@@ -1,5 +1,23 @@
 import { test, expect } from '../fixtures';
 
+/**
+ * 📘 GUIDE – a fuller spec: forms, validation and slow responses
+ *
+ * Same pattern as forgot-password.spec.ts, with more kinds of checks.
+ *
+ * CHECKS USED IN THIS FILE
+ *   toBeVisible()  toBeEnabled()  toBeChecked()  toHaveText()  toHaveAttribute()  toHaveURL()
+ *   Add `.not` to flip any of them: expect(x).not.toBeChecked()
+ *
+ * TECHNIQUES USED IN THIS FILE
+ *   - Reusing a page object method (loginPage.login) instead of repeating steps.
+ *   - Reading browser form validation with `evaluate` (malformed email test).
+ *   - Unique test data with Date.now(), so runs never clash.
+ *   - Longer timeouts for a slow server: test.setTimeout() for the whole test,
+ *     { timeout } on one `expect`. Never use page.waitForTimeout() (fixed sleeps):
+ *     `expect` already waits and retries until the check passes.
+ */
+
 test.describe('Login page', () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.goto();

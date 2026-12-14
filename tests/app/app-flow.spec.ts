@@ -1,6 +1,29 @@
 import { test, expect, credentials } from '../fixtures';
 import { COMPANY_NAV } from '../pages/sidebar.component';
 
+/**
+ * 📘 GUIDE – tests/app/  (logged-in tests)
+ *
+ * WHAT THIS FILE IS
+ *   Tests for pages you only see when logged in. They do NOT log in themselves:
+ *   auth.setup.ts logs in once and every test here starts with that session.
+ *
+ * WHY ONE FILE, IN ORDER ("serial")
+ *   Logging out can end the saved session for every test, so the Logout test
+ *   must run LAST. Serial mode runs the tests top to bottom, one at a time.
+ *   Downside: if one test fails, every test after it is skipped.
+ *   Tests that do not log out could live in their own parallel files; keep them
+ *   here only while logout shares the session.
+ *
+ * WHAT TO PUT HERE
+ *   - One `test.describe` block per page or feature (Dashboard, Navigation, ...).
+ *   - New logged-in tests go ABOVE the Logout block.
+ *   - `test.skip(!credentials.present, ...)` so the suite skips, not fails,
+ *     when .env.test has no account.
+ *   - `test.skip(condition, reason)` inside a test when the data it needs is
+ *     missing (see "first listed project": an account with no projects).
+ */
+
 // Runs top to bottom in one worker. Logout is last because it may revoke the shared session.
 // In serial mode, a failing test skips every test after it.
 test.describe('Company app flow', () => {
@@ -55,6 +78,7 @@ test.describe('Company app flow', () => {
     });
   });
 
+  // ⚠️ Keep this block LAST.
   test.describe('Logout', () => {
     test('log out returns to /login and blocks protected pages', async ({ page, sidebar }) => {
       await page.goto('/dashboard');

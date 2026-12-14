@@ -1,5 +1,20 @@
 import { test, expect } from '../fixtures';
 
+/**
+ * 📘 GUIDE – testing a form SAFELY
+ *
+ * TECHNIQUES USED IN THIS FILE
+ *   - Dropdowns: open, count the options (toHaveCount), pick one.
+ *   - Fields that appear/disappear: check toBeHidden() before, toBeVisible() after.
+ *   - toContainText() when the element has more text than the part you check.
+ *
+ * ⚠️ SAFETY: NEVER CREATE REAL DATA
+ *   Any test that fills the form and clicks submit asks for the `blockWrites`
+ *   fixture (see "mismatched passwords" below). It blocks every request that
+ *   saves data, so the test cannot create a real account even if the app
+ *   accepted the input. `void blockWrites;` only marks the fixture as used.
+ */
+
 test.describe('Signup page', () => {
   test.beforeEach(async ({ signupPage }) => {
     await signupPage.goto();

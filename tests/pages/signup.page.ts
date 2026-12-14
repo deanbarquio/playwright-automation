@@ -2,7 +2,23 @@ import { type Locator, type Page } from '@playwright/test';
 
 export type AccountType = 'Company' | 'Client';
 
-/** Page Object for /signup. */
+/**
+ * 📘 GUIDE – page object for a form with DROPDOWNS and HIDDEN FIELDS
+ *
+ * TRICKS USED IN THIS FILE
+ *   - Two fields share the same placeholder: pick one with .first() / .nth(1).
+ *   - companyNameInput only appears after choosing "Company". A Locator can
+ *     point at something not on screen yet; Playwright looks for it only when used.
+ *   - "Sign Up" is part of another button's name too, so { exact: true }.
+ *   - accountOption(type) is a method that RETURNS a Locator, for elements that
+ *     depend on a value (one method instead of one field per option).
+ *   - AccountType limits the value to 'Company' | 'Client', so a typo is a
+ *     TypeScript error instead of a failing test.
+ *
+ * SAFETY
+ *   Tests that fill this form and click Sign Up must use the `blockWrites`
+ *   fixture, or they would create real accounts (see signup.spec.ts).
+ */
 export class SignupPage {
   readonly emailInput: Locator;
   readonly accountTypeButton: Locator;
